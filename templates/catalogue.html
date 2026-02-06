@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+
+{% block title %}Catalogue - Librairie en Ligne{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1>Catalogue</h1>
+        <p>Explorez notre collection de livres</p>
+    </div>
+</div>
+
+<div class="catalogue-container">
+    <aside class="catalogue-sidebar">
+        <div class="sidebar-section">
+            <h3>Rechercher</h3>
+            <form method="GET" class="search-form">
+                <input type="text" name="search" value="{{ search }}" placeholder="Titre ou auteur...">
+                {% if selected_category %}
+                <input type="hidden" name="category" value="{{ selected_category }}">
+                {% endif %}
+                <button type="submit" class="btn btn-primary">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                </button>
+            </form>
+        </div>
+
+        <div class="sidebar-section">
+            <h3>Categories</h3>
+            <ul class="category-list">
+                <li>
+                    <a href="{{ url_for('catalogue', search=search) }}" class="{{ 'active' if not selected_category }}">
+                        Toutes les categories
+                    </a>
+                </li>
+                {% for cat in categories %}
+                {% if not cat.Parentcategoryid %}
+                <li>
+                    <a href="{{ url_for('catalogue', category=cat.CategoryId, search=search) }}"
+                        class="{{ 'active' if selected_category == cat.CategoryId }}">
+                        {{ cat.Name }}
+                    </a>
+                    <ul class="subcategory-list">
+                        {% for subcat in categories if subcat.Parentcategoryid == cat.CategoryId %}
+                        <li>
+                            <a href="{{ url_for('catalogue', category=subcat.CategoryId, search=search) }}"
+                                class="{{ 'active' if selected_category == subcat.CategoryId }}">
+                                {{ subcat.Name }}
+                            </a>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </li>
+                {% endif %}
+                {% endfor %}
+            </ul>
+        </div>
+    </aside>
+
+    <div class="catalogue-main">
+        <div class="catalogue-header">
+            <p class="results-count">{{ books|length }} livre(s) trouve(s)</p>
+            {% if search or selected_category %}
+            <a href="{{ url_for('catalogue') }}" class="btn btn-small btn-outline">Effacer les filtres</a>
+            {% endif %}
+        </div>
+
+        {% if books %}
+        <div class="books-grid">
+            {% for book in books %}
+            <div class="book-card">
+                <div class="book-cover">
+                    {% if book.Image %}
+                    <img src="{{ url_for('static', filename='images/books/' + book.Image) }}" alt="{{ book.NomLivre }}"
+                        class="book-cover-img">
+                    {% else %}
+                    <div class="book-cover-placeholder">
+                        <span>{{ book.NomLivre[0] }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="book-info">
+                    <h3 class="book-title">
+                        <a href="{{ url_for('book_detail', book_id=book.ProduitId) }}">{{ book.NomLivre }}</a>
+                    </h3>
+                    <p class="book-author">{{ book.Auteur }}</p>
+                    <p class="book-category">{{ book.CategoryName or 'Non classe' }}</p>
+                    <div class="book-footer">
+                        <span class="book-price">{{ "%d"|format(book.Prix) }} MRU</span>
+                        <a href="{{ url_for('book_detail', book_id=book.ProduitId) }}" class="btn btn-small">Voir</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="1">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <h3>Aucun livre trouve</h3>
+            <p>Essayez de modifier vos criteres de recherche</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

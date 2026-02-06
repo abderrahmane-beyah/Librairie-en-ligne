@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ book.NomLivre }} - Librairie en Ligne{% endblock %}
+
+{% block content %}
+<div class="container">
+    <nav class="breadcrumb">
+        <a href="{{ url_for('index') }}">Accueil</a>
+        <span>/</span>
+        <a href="{{ url_for('catalogue') }}">Catalogue</a>
+        <span>/</span>
+        <span>{{ book.NomLivre }}</span>
+    </nav>
+
+    <div class="book-detail">
+        <div class="book-detail-cover">
+            {% if book.Image %}
+            <img src="{{ url_for('static', filename='images/books/' + book.Image) }}" alt="{{ book.NomLivre }}"
+                class="book-cover-large-img">
+            {% else %}
+            <div class="book-cover-large">
+                <span>{{ book.NomLivre[0] }}</span>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="book-detail-info">
+            <span class="book-category-badge">{{ book.CategoryName or 'Non classe' }}</span>
+            <h1>{{ book.NomLivre }}</h1>
+            <p class="book-detail-author">par <strong>{{ book.Auteur }}</strong></p>
+
+            <div class="book-detail-price">
+                <span class="price">{{ "%d"|format(book.Prix) }} MRU</span>
+                {% if book.Stock > 0 %}
+                <span class="stock in-stock">En stock ({{ book.Stock }} disponibles)</span>
+                {% else %}
+                <span class="stock out-stock">Rupture de stock</span>
+                {% endif %}
+            </div>
+
+            <div class="book-detail-description">
+                <h3>Description</h3>
+                <p>{{ book.Description or 'Aucune description disponible.' }}</p>
+            </div>
+
+            {% if session.get('user_id') and book.Stock > 0 %}
+            <form action="{{ url_for('add_to_cart', product_id=book.ProduitId) }}" method="POST"
+                class="add-to-cart-form">
+                <div class="quantity-selector">
+                    <label for="quantite">Quantite:</label>
+                    <input type="number" id="quantite" name="quantite" value="1" min="1" max="{{ book.Stock }}">
+                </div>
+                <button type="submit" class="btn btn-primary btn-large">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <circle cx="9" cy="21" r="1"></circle>
+                        <circle cx="20" cy="21" r="1"></circle>
+                        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                    </svg>
+                    Ajouter au panier
+                </button>
+            </form>
+            {% elif not session.get('user_id') %}
+            <div class="login-prompt">
+                <p>Connectez-vous pour ajouter ce livre a votre panier.</p>
+                <a href="{{ url_for('login') }}" class="btn btn-primary">Se connecter</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if related_books %}
+    <section class="section">
+        <h2>Livres similaires</h2>
+        <div class="books-grid">
+            {% for related in related_books %}
+            <div class="book-card">
+                <div class="book-cover">
+                    {% if related.Image %}
+                    <img src="{{ url_for('static', filename='images/books/' + related.Image) }}"
+                        alt="{{ related.NomLivre }}" class="book-cover-img">
+                    {% else %}
+                    <div class="book-cover-placeholder">
+                        <span>{{ related.NomLivre[0] }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="book-info">
+                    <h3 class="book-title">
+                        <a href="{{ url_for('book_detail', book_id=related.ProduitId) }}">{{ related.NomLivre }}</a>
+                    </h3>
+                    <p class="book-author">{{ related.Auteur }}</p>
+                    <div class="book-footer">
+                        <span class="book-price">{{ "%d"|format(related.Prix) }} MRU</span>
+                        <a href="{{ url_for('book_detail', book_id=related.ProduitId) }}" class="btn btn-small">Voir</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}

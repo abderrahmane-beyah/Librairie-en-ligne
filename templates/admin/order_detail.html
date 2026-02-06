@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+
+{% block title %}Commande #{{ order.CommandeId }} - Administration{% endblock %}
+
+{% block content %}
+<div class="admin-container">
+    <aside class="admin-sidebar">
+        <div class="admin-sidebar-header">
+            <h2>Administration</h2>
+        </div>
+        <nav class="admin-nav">
+            <a href="{{ url_for('admin_dashboard') }}" class="admin-nav-link">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="7" height="7"></rect>
+                    <rect x="14" y="3" width="7" height="7"></rect>
+                    <rect x="14" y="14" width="7" height="7"></rect>
+                    <rect x="3" y="14" width="7" height="7"></rect>
+                </svg>
+                Tableau de bord
+            </a>
+            <a href="{{ url_for('admin_books') }}" class="admin-nav-link">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2">
+                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                </svg>
+                Livres
+            </a>
+            <a href="{{ url_for('admin_categories') }}" class="admin-nav-link">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2">
+                    <line x1="8" y1="6" x2="21" y2="6"></line>
+                    <line x1="8" y1="12" x2="21" y2="12"></line>
+                    <line x1="8" y1="18" x2="21" y2="18"></line>
+                    <line x1="3" y1="6" x2="3.01" y2="6"></line>
+                    <line x1="3" y1="12" x2="3.01" y2="12"></line>
+                    <line x1="3" y1="18" x2="3.01" y2="18"></line>
+                </svg>
+                Categories
+            </a>
+            <a href="{{ url_for('admin_clients') }}" class="admin-nav-link">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="9" cy="7" r="4"></circle>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                </svg>
+                Clients
+            </a>
+            <a href="{{ url_for('admin_orders') }}" class="admin-nav-link active">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                </svg>
+                Commandes
+            </a>
+        </nav>
+        <div class="admin-sidebar-footer">
+            <a href="{{ url_for('index') }}" class="admin-nav-link">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2">
+                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                    <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                </svg>
+                Retour au site
+            </a>
+        </div>
+    </aside>
+
+    <main class="admin-main">
+        <div class="admin-header">
+            <div>
+                <a href="{{ url_for('admin_orders') }}" class="back-link">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <line x1="19" y1="12" x2="5" y2="12"></line>
+                        <polyline points="12 19 5 12 12 5"></polyline>
+                    </svg>
+                    Retour aux commandes
+                </a>
+                <h1>Commande #{{ order.CommandeId }}</h1>
+            </div>
+        </div>
+
+        <div class="order-admin-detail">
+            <div class="order-info-grid">
+                <div class="info-card">
+                    <h3>Informations client</h3>
+                    <p><strong>Nom:</strong> {{ order.ClientName }}</p>
+                    <p><strong>Adresse:</strong> {{ order.ClientAddress or 'Non renseignee' }}</p>
+                </div>
+                <div class="info-card">
+                    <h3>Informations commande</h3>
+                    <p><strong>Date:</strong> {{ order.CommandeDate.strftime('%d/%m/%Y a %H:%M') }}</p>
+                    <p><strong>Total:</strong> {{ "%d"|format(order.Prix) }} MRU</p>
+                </div>
+                <div class="info-card">
+                    <h3>Statut</h3>
+                    <form method="POST" action="{{ url_for('admin_update_order_status', order_id=order.CommandeId) }}"
+                        class="status-form">
+                        <select name="status" class="status-select">
+                            <option value="En attente" {{ 'selected' if order.Status=='En attente' }}>En attente
+                            </option>
+                            <option value="En cours" {{ 'selected' if order.Status=='En cours' }}>En cours</option>
+                            <option value="Expediee" {{ 'selected' if order.Status=='Expediee' }}>Expediee</option>
+                            <option value="Livree" {{ 'selected' if order.Status=='Livree' }}>Livree</option>
+                            <option value="Annulee" {{ 'selected' if order.Status=='Annulee' }}>Annulee</option>
+                        </select>
+                        <button type="submit" class="btn btn-primary">Mettre a jour</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="admin-section">
+                <h2>Articles commandes</h2>
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Livre</th>
+                            <th>Auteur</th>
+                            <th>Prix unitaire</th>
+                            <th>Quantite</th>
+                            <th>Sous-total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in items %}
+                        <tr>
+                            <td>{{ item.NomLivre }}</td>
+                            <td>{{ item.Auteur }}</td>
+                            <td>{{ "%d"|format(item.PrixUnitaire) }} MRU</td>
+                            <td>{{ item.Quantite }}</td>
+                            <td>{{ "%d"|format(item.PrixUnitaire * item.Quantite) }} MRU</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="4"><strong>Total</strong></td>
+                            <td><strong>{{ "%d"|format(order.Prix) }} MRU</strong></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+{% endblock %}

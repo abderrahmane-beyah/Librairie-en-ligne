@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block title %}Mes Commandes - Librairie en Ligne{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-title">
+        <h1>Mes Commandes</h1>
+    </div>
+
+    {% if commandes %}
+    <div class="orders-list">
+        {% for commande in commandes %}
+        <div class="order-card">
+            <div class="order-header">
+                <div class="order-id">
+                    <span class="label">Commande</span>
+                    <span class="value">#{{ commande.CommandeId }}</span>
+                </div>
+                <div class="order-date">
+                    <span class="label">Date</span>
+                    <span class="value">{{ commande.CommandeDate.strftime('%d/%m/%Y') }}</span>
+                </div>
+                <div class="order-status">
+                    <span class="status-badge status-{{ commande.Status|lower|replace(' ', '-') }}">
+                        {{ commande.Status }}
+                    </span>
+                </div>
+            </div>
+            <div class="order-footer">
+                <div class="order-total">
+                    <span class="label">Total</span>
+                    <span class="value">{{ "%d"|format(commande.Prix) }} MRU</span>
+                </div>
+                <a href="{{ url_for('commande_detail', commande_id=commande.CommandeId) }}"
+                    class="btn btn-small btn-outline">
+                    Voir les details
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="1">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+            <polyline points="10 9 9 9 8 9"></polyline>
+        </svg>
+        <h3>Aucune commande</h3>
+        <p>Vous n'avez pas encore passe de commande.</p>
+        <a href="{{ url_for('catalogue') }}" class="btn btn-primary">Explorer le catalogue</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

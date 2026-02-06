@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block title %}Inscription - Librairie en Ligne{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card auth-card-large">
+        <div class="auth-header">
+            <h1>Inscription</h1>
+            <p>Creez votre compte pour commencer vos achats</p>
+        </div>
+
+        <form method="POST" class="auth-form">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="nom">Nom complet</label>
+                    <input type="text" id="nom" name="nom" required placeholder="Sidi Ali">
+                </div>
+
+                <div class="form-group">
+                    <label for="user_id">Identifiant</label>
+                    <input type="text" id="user_id" name="user_id" required placeholder="sidi.ali">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="address">Adresse</label>
+                <input type="text" id="address" name="address" required placeholder="Rue NDB BP 1234 Nouakchott">
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="date_naissance">Date de naissance</label>
+                    <input type="date" id="date_naissance" name="date_naissance" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="genre">Genre</label>
+                    <select id="genre" name="genre" required>
+                        <option value="Masculin">Masculin</option>
+                        <option value="Feminin">Feminin</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Mot de passe</label>
+                <input type="password" id="password" name="password" required placeholder="Choisissez un mot de passe">
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">Creer mon compte</button>
+        </form>
+
+        <div class="auth-footer">
+            <p>Deja un compte? <a href="{{ url_for('login') }}">Connectez-vous</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}

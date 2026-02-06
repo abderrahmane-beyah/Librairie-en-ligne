@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+
+{% block title %}Commande #{{ commande.CommandeId }} - Librairie en Ligne{% endblock %}
+
+{% block content %}
+<div class="container">
+    <nav class="breadcrumb">
+        <a href="{{ url_for('index') }}">Accueil</a>
+        <span>/</span>
+        <a href="{{ url_for('mes_commandes') }}">Mes Commandes</a>
+        <span>/</span>
+        <span>Commande #{{ commande.CommandeId }}</span>
+    </nav>
+
+    <div class="order-detail">
+        <div class="order-detail-header">
+            <div>
+                <h1>Commande #{{ commande.CommandeId }}</h1>
+                <p class="order-date">Passee le {{ commande.CommandeDate.strftime('%d/%m/%Y a %H:%M') }}</p>
+            </div>
+            <span class="status-badge status-{{ commande.Status|lower|replace(' ', '-') }} large">
+                {{ commande.Status }}
+            </span>
+        </div>
+
+        <div class="order-detail-content">
+            <div class="order-items">
+                <h2>Articles commandes</h2>
+                <table class="items-table">
+                    <thead>
+                        <tr>
+                            <th>Livre</th>
+                            <th>Auteur</th>
+                            <th>Prix unitaire</th>
+                            <th>Quantite</th>
+                            <th>Sous-total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in items %}
+                        <tr>
+                            <td>{{ item.NomLivre }}</td>
+                            <td>{{ item.Auteur }}</td>
+                            <td>{{ "%d"|format(item.PrixUnitaire) }} MRU</td>
+                            <td>{{ item.Quantite }}</td>
+                            <td>{{ "%d"|format(item.PrixUnitaire * item.Quantite) }} MRU</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="4"><strong>Total</strong></td>
+                            <td><strong>{{ "%d"|format(commande.Prix) }} MRU</strong></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            <div class="order-timeline">
+                <h2>Suivi de la commande</h2>
+                <div class="timeline">
+                    <div
+                        class="timeline-item {{ 'active' if commande.Status in ['En attente', 'En cours', 'Expediee', 'Livree'] }}">
+                        <div class="timeline-marker"></div>
+                        <div class="timeline-content">
+                            <h4>Commande recue</h4>
+                            <p>Votre commande a ete recue</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item {{ 'active' if commande.Status in ['En cours', 'Expediee', 'Livree'] }}">
+                        <div class="timeline-marker"></div>
+                        <div class="timeline-content">
+                            <h4>En cours de traitement</h4>
+                            <p>Preparation de votre commande</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item {{ 'active' if commande.Status in ['Expediee', 'Livree'] }}">
+                        <div class="timeline-marker"></div>
+                        <div class="timeline-content">
+                            <h4>Expediee</h4>
+                            <p>Votre commande est en route</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item {{ 'active' if commande.Status == 'Livree' }}">
+                        <div class="timeline-marker"></div>
+                        <div class="timeline-content">
+                            <h4>Livree</h4>
+                            <p>Commande livree avec succes</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,158 @@
+{% extends 'base.html' %}
+
+{% block title %}Accueil - Librairie en Ligne{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="hero-content">
+        <h1>Bienvenue dans votre Librairie en Ligne</h1>
+        <p>Decouvrez notre vaste collection de livres en francais. Des classiques intemporels aux nouveautes
+            litteraires.</p>
+        <div class="hero-actions">
+            <a href="{{ url_for('catalogue') }}" class="btn btn-primary btn-large">Explorer le Catalogue</a>
+            {% if not session.get('user_id') %}
+            <a href="{{ url_for('register') }}" class="btn btn-outline btn-large">Creer un Compte</a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <h2>Categories</h2>
+            <p>Parcourez nos livres par categorie</p>
+        </div>
+        <div class="categories-grid">
+            {% for category in categories %}
+            <a href="{{ url_for('catalogue', category=category.CategoryId) }}" class="category-card">
+                <div class="category-icon">
+                    {% if category.Name == 'Fiction' %}
+                    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                    </svg>
+                    {% elif category.Name == 'Non-Fiction' %}
+                    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                        <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                    </svg>
+                    {% elif category.Name == 'Jeunesse' %}
+                    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <path d="M8 14s1.5 2 4 2 4-2 4-2"></path>
+                        <line x1="9" y1="9" x2="9.01" y2="9"></line>
+                        <line x1="15" y1="9" x2="15.01" y2="9"></line>
+                    </svg>
+                    {% elif category.Name == 'Sciences' %}
+                    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <path d="M9 3h6v11a3 3 0 1 1-6 0V3z"></path>
+                        <path d="M6 21h12"></path>
+                        <path d="M12 17v4"></path>
+                    </svg>
+                    {% elif category.Name == 'Arts' %}
+                    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <circle cx="13.5" cy="6.5" r="2.5"></circle>
+                        <path d="M17 21l-6-6a4 4 0 0 0-5.66 0L2 18.34"></path>
+                        <rect x="2" y="2" width="20" height="20" rx="2.18"></rect>
+                    </svg>
+                    {% else %}
+                    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                    </svg>
+                    {% endif %}
+                </div>
+                <h3>{{ category.Name }}</h3>
+                <p>{{ category.Description or 'Decouvrez notre selection' }}</p>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="section section-alt">
+    <div class="container">
+        <div class="section-header">
+            <h2>Nouveautes</h2>
+            <p>Les derniers livres ajoutes a notre collection</p>
+        </div>
+        <div class="books-grid">
+            {% for book in recent_books %}
+            <div class="book-card">
+                <div class="book-cover">
+                    {% if book.Image %}
+                    <img src="{{ url_for('static', filename='images/books/' + book.Image) }}" alt="{{ book.NomLivre }}"
+                        class="book-cover-img">
+                    {% else %}
+                    <div class="book-cover-placeholder">
+                        <span>{{ book.NomLivre[0] }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="book-info">
+                    <h3 class="book-title">
+                        <a href="{{ url_for('book_detail', book_id=book.ProduitId) }}">{{ book.NomLivre }}</a>
+                    </h3>
+                    <p class="book-author">{{ book.Auteur }}</p>
+                    <p class="book-category">{{ book.CategoryName or 'Non classe' }}</p>
+                    <div class="book-footer">
+                        <span class="book-price">{{ "%.d"|format(book.Prix) }} MRU</span>
+                        <a href="{{ url_for('book_detail', book_id=book.ProduitId) }}" class="btn btn-small">Voir</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="section-action">
+            <a href="{{ url_for('catalogue') }}" class="btn btn-outline">Voir tout le catalogue</a>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="features-grid">
+            <div class="feature">
+                <div class="feature-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <rect x="1" y="3" width="15" height="13"></rect>
+                        <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
+                        <circle cx="5.5" cy="18.5" r="2.5"></circle>
+                        <circle cx="18.5" cy="18.5" r="2.5"></circle>
+                    </svg>
+                </div>
+                <h3>Livraison Rapide</h3>
+                <p>Recevez vos livres rapidement a votre domicile</p>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                    </svg>
+                </div>
+                <h3>Paiement a la livraison</h3>
+                <p>Payer a la livraison</p>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                    </svg>
+                </div>
+                <h3>Service Client</h3>
+                <p>Une equipe disponible pour vous accompagner</p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

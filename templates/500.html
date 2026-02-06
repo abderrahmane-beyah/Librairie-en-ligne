@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+
+{% block title %}Erreur serveur - Librairie en Ligne{% endblock %}
+
+{% block content %}
+<div class="error-page">
+    <div class="error-content">
+        <h1>500</h1>
+        <h2>Erreur serveur</h2>
+        <p>Une erreur inattendue s'est produite. Veuillez reessayer plus tard.</p>
+        <a href="{{ url_for('index') }}" class="btn btn-primary">Retour a l'accueil</a>
+    </div>
+</div>
+{% endblock %}

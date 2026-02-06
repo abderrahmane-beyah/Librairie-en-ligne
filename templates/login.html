@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+
+{% block title %}Connexion - Librairie en Ligne{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-header">
+            <h1>Connexion</h1>
+            <p>Connectez-vous a votre compte</p>
+        </div>
+
+        <form method="POST" class="auth-form">
+            <div class="form-group">
+                <label for="user_id">Identifiant</label>
+                <input type="text" id="user_id" name="user_id" required placeholder="Votre identifiant">
+            </div>
+
+            <div class="form-group">
+                <label for="password">Mot de passe</label>
+                <input type="password" id="password" name="password" required placeholder="Votre mot de passe">
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">Se connecter</button>
+        </form>
+
+        <div class="auth-footer">
+            <p>Pas encore de compte? <a href="{{ url_for('register') }}">Inscrivez-vous</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}
